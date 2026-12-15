@@ -36,7 +36,7 @@ impl Lispish {
             return Self::new();
         };
 
-        let Ok(heap) = serde_json::from_str::<Heap>(&json) else {
+        let Ok(heap) = ron::from_str::<Heap>(&json) else {
             // TODO notify the outside world if we get here
             return Self::new();
         };
@@ -55,7 +55,7 @@ impl Lispish {
     }
 
     pub fn to_json(&self) -> String {
-        match serde_json::to_string(&self.rt.heap) {
+        match ron::to_string(&self.rt.heap) {
             Ok(j) => j,
             Err(_) => String::new(),
         }
