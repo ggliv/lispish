@@ -1,5 +1,10 @@
 pub const LISPISH_PRELUDE: &str = /* lisp */
     r##"
+    ; constants
+    (define inf (/ 1 0))
+
+    (define -inf (/ -1 0))
+
     ; logic
     (define not
       (lambda (x)
@@ -17,6 +22,44 @@ pub const LISPISH_PRELUDE: &str = /* lisp */
       (lambda (a b)
         (and (or a b)
              (not (and a b)))))
+
+    ; lists
+    (define head (lambda (l) (car l)))
+
+    (define tail (lambda (l) (cdr l)))
+
+    (define len
+      (lambda (l)
+        (if (null? l)
+          0
+          (+ 1 (len (cdr l))))))
+
+    (define range
+      (lambda (n)
+        (define iter
+          (lambda (acc i)
+            (if (>= i n)
+              acc
+              (iter (cons (- n i 1) acc) (+ i 1)))))
+        (iter '() 0)))
+
+    (define max
+      (lambda (l)
+        (define iter
+          (lambda (l acc)
+            (if (null? l)
+              acc
+              (iter (cdr l) (if (> (car l) acc) (car l) acc)))))
+        (iter l -inf)))
+
+    (define min
+      (lambda (l)
+        (define iter
+          (lambda (l acc)
+            (if (null? l)
+              acc
+              (iter (cdr l) (if (< (car l) acc) (car l) acc)))))
+        (iter l inf)))
 
     ; cmp
     (define =
@@ -126,6 +169,24 @@ mod test {
     }
 
     #[test]
+    fn inf() -> Result<()> {
+        let mut rt = with_evaluated_prelude()?;
+
+        assert_matches!(eval(&mut rt, "inf"), Ok(Value::Number(f64::INFINITY)));
+
+        Ok(())
+    }
+
+    #[test]
+    fn negative_inf() -> Result<()> {
+        let mut rt = with_evaluated_prelude()?;
+
+        assert_matches!(eval(&mut rt, "-inf"), Ok(Value::Number(f64::NEG_INFINITY)));
+
+        Ok(())
+    }
+
+    #[test]
     fn not() -> Result<()> {
         let mut rt = with_evaluated_prelude()?;
 
@@ -167,6 +228,72 @@ mod test {
         assert_matches!(eval(&mut rt, "(xor #f #t)"), Ok(Value::Bool(true)));
         assert_matches!(eval(&mut rt, "(xor #t #f)"), Ok(Value::Bool(true)));
         assert_matches!(eval(&mut rt, "(xor #t #t)"), Ok(Value::Bool(false)));
+
+        Ok(())
+    }
+
+    #[test]
+    fn len() -> Result<()> {
+        let mut rt = with_evaluated_prelude()?;
+
+        assert_matches!(eval(&mut rt, "(len '())"), Ok(Value::Number(0.)));
+        assert_matches!(eval(&mut rt, "(len '(1 2 3))"), Ok(Value::Number(3.)));
+        assert_matches!(eval(&mut rt, "(len '(1 2 3 4 5))"), Ok(Value::Number(5.)));
+
+        Ok(())
+    }
+
+    #[test]
+    fn range() -> Result<()> {
+        let mut rt = with_evaluated_prelude()?;
+
+        let mut res = eval(&mut rt, "(range 0)")?;
+        assert!(obj_eq(&mut rt, res, HeapObj::List(vec![])));
+
+        res = eval(&mut rt, "(range 1)")?;
+        assert!(obj_eq(&mut rt, res, HeapObj::List(vec![Value::Number(0.)])));
+
+        res = eval(&mut rt, "(range 5)")?;
+        assert!(obj_eq(
+            &mut rt,
+            res,
+            HeapObj::List(vec![
+                Value::Number(0.),
+                Value::Number(1.),
+                Value::Number(2.),
+                Value::Number(3.),
+                Value::Number(4.)
+            ])
+        ));
+
+        Ok(())
+    }
+
+    #[test]
+    fn max() -> Result<()> {
+        let mut rt = with_evaluated_prelude()?;
+
+        assert_matches!(
+            eval(&mut rt, "(max '())"),
+            Ok(Value::Number(f64::NEG_INFINITY))
+        );
+        assert_matches!(eval(&mut rt, "(max '(1 2 3))"), Ok(Value::Number(3.)));
+        assert_matches!(eval(&mut rt, "(max '(-5 -2 -10))"), Ok(Value::Number(-2.)));
+        assert_matches!(eval(&mut rt, "(max '(4 4 4))"), Ok(Value::Number(4.)));
+        assert_matches!(eval(&mut rt, "(max '(7))"), Ok(Value::Number(7.)));
+
+        Ok(())
+    }
+
+    #[test]
+    fn min() -> Result<()> {
+        let mut rt = with_evaluated_prelude()?;
+
+        assert_matches!(eval(&mut rt, "(min '())"), Ok(Value::Number(f64::INFINITY)));
+        assert_matches!(eval(&mut rt, "(min '(1 2 3))"), Ok(Value::Number(1.)));
+        assert_matches!(eval(&mut rt, "(min '(-5 -2 -10))"), Ok(Value::Number(-10.)));
+        assert_matches!(eval(&mut rt, "(min '(4 4 4))"), Ok(Value::Number(4.)));
+        assert_matches!(eval(&mut rt, "(min '(7))"), Ok(Value::Number(7.)));
 
         Ok(())
     }
