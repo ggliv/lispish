@@ -384,6 +384,10 @@ mod test {
         let mut rt = with_evaluated_prelude()?;
 
         assert_matches!(
+            eval(&mut rt, "(any (lambda (n) (> n 0)) '())"),
+            Ok(Value::Bool(false))
+        );
+        assert_matches!(
             eval(&mut rt, "(any (lambda (n) (> n 0)) '(-1 0 1))"),
             Ok(Value::Bool(true))
         );
@@ -399,6 +403,10 @@ mod test {
     fn all() -> Result<()> {
         let mut rt = with_evaluated_prelude()?;
 
+        assert_matches!(
+            eval(&mut rt, "(all (lambda (n) (< n 0)) '())"),
+            Ok(Value::Bool(true))
+        );
         assert_matches!(
             eval(&mut rt, "(all (lambda (n) (< n 0)) '(-1 -2 -3))"),
             Ok(Value::Bool(true))
