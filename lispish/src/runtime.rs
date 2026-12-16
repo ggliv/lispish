@@ -66,7 +66,6 @@ pub struct Heap {
 #[derive(serde::Deserialize)]
 struct HeapRaw {
     slots: Vec<Option<HeapSlot>>,
-    nil_id: ObjId,
 }
 
 #[cfg(feature = "serde")]
