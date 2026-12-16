@@ -3,6 +3,8 @@
 
 (define -inf (/ -1 0))
 
+(define nil '())
+
 ; logic
 (define not
   (lambda (x)

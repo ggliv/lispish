@@ -62,6 +62,16 @@ mod test {
     }
 
     #[test]
+    fn nil() -> Result<()> {
+        let mut rt = with_evaluated_prelude()?;
+
+        let res = eval(&mut rt, "nil")?;
+        assert!(obj_eq(&mut rt, res, HeapObj::List(vec![])));
+
+        Ok(())
+    }
+
+    #[test]
     fn negative_inf() -> Result<()> {
         let mut rt = with_evaluated_prelude()?;
 
