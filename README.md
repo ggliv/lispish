@@ -25,6 +25,7 @@ delimiter  ::= [()';"] | whitespace
 ```
 
 ## TODO
+- [ ] Better sort in prelude (currently insertion sort)
 - [ ] Tail call optimization
 - [ ] Proper car/cdr/cons instead of allocating new vec each time
 - [ ] Rest arguments

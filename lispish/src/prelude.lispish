@@ -28,6 +28,19 @@
 
 (define tail (lambda (l) (cdr l)))
 
+(define sort
+  (lambda (l)
+    (define insert
+      (lambda (x l)
+        (if (null? l)
+          (cons x l)
+          (if (<= x (car l))
+            (cons x l)
+            (cons (car l) (insert x (cdr l)))))))
+    (if (null? l)
+      l
+      (insert (car l) (sort (cdr l))))))
+
 (define len
   (lambda (l)
     (if (null? l)

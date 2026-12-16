@@ -127,6 +127,57 @@ mod test {
     }
 
     #[test]
+    fn sort() -> Result<()> {
+        let mut rt = with_evaluated_prelude()?;
+
+        let mut res = eval(&mut rt, "(sort '())")?;
+        assert!(obj_eq(&mut rt, res, HeapObj::List(vec![])));
+
+        res = eval(&mut rt, "(sort '(1 2 3 4 5))")?;
+        assert!(obj_eq(
+            &mut rt,
+            res,
+            HeapObj::List(vec![
+                Value::Number(1.),
+                Value::Number(2.),
+                Value::Number(3.),
+                Value::Number(4.),
+                Value::Number(5.)
+            ])
+        ));
+
+        res = eval(&mut rt, "(sort '(5 4 3 2 1))")?;
+        assert!(obj_eq(
+            &mut rt,
+            res,
+            HeapObj::List(vec![
+                Value::Number(1.),
+                Value::Number(2.),
+                Value::Number(3.),
+                Value::Number(4.),
+                Value::Number(5.)
+            ])
+        ));
+
+        res = eval(&mut rt, "(sort '(3 -1 4 3 -5 0 -1))")?;
+        assert!(obj_eq(
+            &mut rt,
+            res,
+            HeapObj::List(vec![
+                Value::Number(-5.),
+                Value::Number(-1.),
+                Value::Number(-1.),
+                Value::Number(0.),
+                Value::Number(3.),
+                Value::Number(3.),
+                Value::Number(4.)
+            ])
+        ));
+
+        Ok(())
+    }
+
+    #[test]
     fn len() -> Result<()> {
         let mut rt = with_evaluated_prelude()?;
 
