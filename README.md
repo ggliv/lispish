@@ -26,6 +26,8 @@ delimiter  ::= [()';"] | whitespace
 
 ## TODO
 - [ ] Tail call optimization
+- [ ] Proper car/cdr/cons instead of allocating new vec each time
+- [ ] Rest arguments
 - [ ] Macros
 - [ ] Better prelude
 - [ ] String manipulation builtins
